@@ -1,0 +1,6 @@
+{
+  "name": "Mapa IA",
+  "description": "Aplicación interactiva para registrar el proceso MAPA completo: Mapear, Analizar, Priorizar y Automatizar tareas repetitivas en tu negocio con trazabilidad y reportes estadísticos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

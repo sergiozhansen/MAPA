@@ -1,0 +1,82 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Information about the user's progress checklists and active pilot task",
+      "type": "object",
+      "properties": {
+        "weeklyChecklist": {
+          "type": "object",
+          "description": "Weekly checklist progress for the MAPA process"
+        },
+        "finalChecklist": {
+          "type": "object",
+          "description": "Final checklist criteria score for deployment ready check"
+        },
+        "pilotTaskId": {
+          "type": "string",
+          "description": "The unique ID of the task selected as the automation pilot"
+        },
+        "pilotFlow": {
+          "type": "object",
+          "description": "The structured design of the pilot automation flow"
+        }
+      },
+      "required": ["weeklyChecklist", "finalChecklist"]
+    },
+    "Task": {
+      "title": "Task Item",
+      "description": "A single repetitve task or routine mapped during the audit phase",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "area": { "type": "string" },
+        "frequency": { "type": "number" },
+        "minutesPerTime": { "type": "number" },
+        "responsible": { "type": "string" },
+        "pain": { "type": "number" },
+        "automatizable": { "type": "boolean" },
+        "hourlyValue": { "type": "number" },
+        "impactScore": { "type": "number" },
+        "frequencyScore": { "type": "number" },
+        "painScore": { "type": "number" },
+        "facilityScore": { "type": "number" },
+        "riskScore": { "type": "number" },
+        "priorityTotal": { "type": "number" },
+        "firstStep": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "name", "area", "frequency", "minutesPerTime", "responsible", "pain", "automatizable", "hourlyValue"]
+    },
+    "Flow": {
+      "title": "Process Flow",
+      "description": "A structured mapping of manual inputs, steps, rules, and outputs of a task flow",
+      "type": "object",
+      "properties": {
+        "area": { "type": "string" },
+        "entrada": { "type": "string" },
+        "pasosRepetitivos: ": { "type": "string" },
+        "decisiones": { "type": "string" },
+        "salida": { "type": "string" },
+        "seguimiento": { "type": "string" },
+        "isCompleted": { "type": "boolean" }
+      },
+      "required": ["area", "entrada", "pasosRepetitivos", "decisiones", "salida", "seguimiento", "isCompleted"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile with checklists state and configuration"
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": "Task",
+      "description": "User's mapped business routine task list"
+    },
+    "/users/{userId}/flows/{flowId}": {
+      "schema": "Flow",
+      "description": "User's mapped multi-step flow documents per area"
+    }
+  }
+}

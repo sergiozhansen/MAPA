@@ -1,0 +1,94 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global helper primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Entity validation helpers
+    function isValidUser(data) {
+      return data.keys().hasAll(['weeklyChecklist', 'finalChecklist'])
+        && data.weeklyChecklist is map
+        && data.finalChecklist is map
+        && (!('pilotTaskId' in data) || data.pilotTaskId is string)
+        && (!('pilotFlow' in data) || data.pilotFlow is map || data.pilotFlow == null);
+    }
+
+    function isValidTask(data) {
+      return data.keys().hasAll([
+        'id', 'name', 'area', 'frequency', 'minutesPerTime', 'responsible', 'pain', 'automatizable', 'hourlyValue'
+      ])
+        && data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 256
+        && data.area is string && data.area.size() <= 128
+        && data.frequency is number
+        && data.minutesPerTime is number
+        && data.responsible is string && data.responsible.size() <= 128
+        && data.pain is number
+        && data.automatizable is bool
+        && data.hourlyValue is number;
+    }
+
+    function isValidFlow(data) {
+      return data.keys().hasAll([
+        'area', 'entrada', 'decisiones', 'salida', 'seguimiento', 'isCompleted'
+      ])
+        && data.area is string && data.area.size() <= 128
+        && data.entrada is string && data.entrada.size() <= 2000
+        && data.decisiones is string && data.decisiones.size() <= 2000
+        && data.salida is string && data.salida.size() <= 2000
+        && data.seguimiento is string && data.seguimiento.size() <= 2000
+        && data.isCompleted is bool;
+    }
+
+    // Tenant Isolated Collections
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow create: if isOwner(userId) && isValidId(userId) && isValidUser(incoming());
+      allow update: if isOwner(userId) && isValidId(userId) && isValidUser(incoming());
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /tasks/{taskId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(taskId) && isValidTask(incoming());
+        allow update: if isOwner(userId) && isValidId(taskId) && isValidTask(incoming());
+        allow delete: if isOwner(userId) && isValidId(taskId);
+      }
+
+      match /flows/{flowId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(flowId) && isValidFlow(incoming());
+        allow update: if isOwner(userId) && isValidId(flowId) && isValidFlow(incoming());
+        allow delete: if isOwner(userId) && isValidId(flowId);
+      }
+    }
+  }
+}
+
