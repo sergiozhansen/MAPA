@@ -199,8 +199,14 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(ROOT, 'dist');
+    const pageLimiter = rateLimit({
+      windowMs: 60_000,
+      limit: 300,
+      standardHeaders: 'draft-7',
+      legacyHeaders: false,
+    });
     app.use(express.static(distPath, { maxAge: '1h', index: 'index.html' }));
-    app.get('*', (_req, res) => res.sendFile(path.join(distPath, 'index.html')));
+    app.get('*', pageLimiter, (_req, res) => res.sendFile(path.join(distPath, 'index.html')));
   }
 
   app.listen(PORT, '0.0.0.0', () => logger.info({ port: PORT, env: NODE_ENV }, 'Mapa IA server started'));
