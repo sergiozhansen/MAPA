@@ -1,0 +1,14 @@
+.git
+.github
+.firebase
+.promptfoo
+coverage
+dist
+node_modules
+playwright-report
+test-results
+tests
+.env*
+!.env.example
+*.log
+gha-creds-*.json

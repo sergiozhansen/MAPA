@@ -1,0 +1,59 @@
+name: Deploy production
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_digest:
+        description: sha256 digest already built and verified in staging
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: mapa-ia-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      REGION: ${{ vars.GCP_REGION }}
+      REPOSITORY: ${{ vars.GCP_ARTIFACT_REPOSITORY }}
+      SERVICE: ${{ vars.CLOUD_RUN_SERVICE }}
+      APP_URL: ${{ vars.APP_URL }}
+    steps:
+      - id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ env.PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Deploy previously verified image
+        run: |
+          IMAGE="${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/mapa-ia@${{ inputs.image_digest }}"
+          [[ "${{ inputs.image_digest }}" =~ ^sha256:[a-f0-9]{64}$ ]]
+          gcloud artifacts docker images describe "$IMAGE" --project "$PROJECT_ID"
+          gcloud run deploy "$SERVICE" \
+            --project "$PROJECT_ID" \
+            --region "$REGION" \
+            --image "$IMAGE" \
+            --service-account "${{ vars.GCP_RUNTIME_SERVICE_ACCOUNT }}" \
+            --set-secrets "GEMINI_API_KEY=GEMINI_API_KEY:latest" \
+            --set-env-vars "NODE_ENV=production,REQUIRE_AUTH=true,APP_URL=${APP_URL},GEMINI_MODEL=gemini-3.1-flash-lite,AI_TIMEOUT_MS=20000" \
+            --concurrency 8 \
+            --min 1 \
+            --max 4 \
+            --port 8080 \
+            --quiet
+      - name: Smoke test production
+        run: |
+          URL=$(gcloud run services describe "$SERVICE" --project "$PROJECT_ID" --region "$REGION" --format='value(status.url)')
+          test -n "$URL"
+          curl --fail --silent --show-error --retry 5 --retry-delay 3 "$URL/api/health"

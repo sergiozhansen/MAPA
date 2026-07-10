@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { User, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
 import { doc, getDoc, setDoc, deleteDoc, collection, onSnapshot } from 'firebase/firestore';
 import { auth, db, googleProvider, OperationType, handleFirestoreError } from './firebase';
@@ -27,6 +27,29 @@ export function useFirebaseSync(
 
   // Use a ref to prevent looping updates from Firestore snapshots
   const isUpdatingFromFirestore = useRef(false);
+  const localStateRef = useRef({
+    localTasks,
+    localFlows,
+    localWeekly,
+    localFinal,
+    localPilotId,
+    localPilotFlow,
+    preseededTasks,
+    preseededFlows,
+  });
+
+  useEffect(() => {
+    localStateRef.current = {
+      localTasks,
+      localFlows,
+      localWeekly,
+      localFinal,
+      localPilotId,
+      localPilotFlow,
+      preseededTasks,
+      preseededFlows,
+    };
+  }, [localTasks, localFlows, localWeekly, localFinal, localPilotId, localPilotFlow, preseededTasks, preseededFlows]);
 
   // Sign in / Sign out helpers
   const loginWithGoogle = async () => {
@@ -55,23 +78,18 @@ export function useFirebaseSync(
     }
   };
 
-  // Auth state listener
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      setUser(currentUser);
-      setAuthLoading(false);
-
-      if (currentUser) {
-        // Run database initialization on login
-        await initializeUserDatabase(currentUser);
-      }
-    });
-
-    return () => unsubscribe();
-  }, []);
-
   // Initialize and migrate local data to cloud on first login
-  const initializeUserDatabase = async (currentUser: User) => {
+  const initializeUserDatabase = useCallback(async (currentUser: User) => {
+    const {
+      localTasks: currentTasks,
+      localFlows: currentFlows,
+      localWeekly: currentWeekly,
+      localFinal: currentFinal,
+      localPilotId: currentPilotId,
+      localPilotFlow: currentPilotFlow,
+      preseededTasks: currentPreseededTasks,
+      preseededFlows: currentPreseededFlows,
+    } = localStateRef.current;
     setSyncing(true);
     setErrorStatus(null);
     const userDocRef = doc(db, 'users', currentUser.uid);
@@ -83,21 +101,21 @@ export function useFirebaseSync(
         console.log('User first time login. Provisioning Firestore with local/preseeded data...');
         // Create user document with current checklists and pilot configuration
         await setDoc(userDocRef, {
-          weeklyChecklist: localWeekly,
-          finalChecklist: localFinal,
-          pilotTaskId: localPilotId,
-          pilotFlow: localPilotFlow
+          weeklyChecklist: currentWeekly,
+          finalChecklist: currentFinal,
+          pilotTaskId: currentPilotId,
+          pilotFlow: currentPilotFlow
         });
 
         // Migrate tasks
-        const tasksToMigrate = localTasks.length > 0 ? localTasks : preseededTasks;
+        const tasksToMigrate = currentTasks.length > 0 ? currentTasks : currentPreseededTasks;
         for (const task of tasksToMigrate) {
           const taskDocRef = doc(db, 'users', currentUser.uid, 'tasks', task.id);
           await setDoc(taskDocRef, task);
         }
 
         // Migrate flows
-        const flowsToMigrate = localFlows.length > 0 ? localFlows : preseededFlows;
+        const flowsToMigrate = currentFlows.length > 0 ? currentFlows : currentPreseededFlows;
         for (const flow of flowsToMigrate) {
           // generate ID for matching flow area safely
           const flowId = flow.area.replace(/\s+/g, '_').toLowerCase() || 'general';
@@ -116,7 +134,19 @@ export function useFirebaseSync(
     } finally {
       setSyncing(false);
     }
-  };
+  }, []);
+
+  // Auth state listener
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      setUser(currentUser);
+      setAuthLoading(false);
+
+      if (currentUser) await initializeUserDatabase(currentUser);
+    });
+
+    return () => unsubscribe();
+  }, [initializeUserDatabase]);
 
   // Subscriptions to Cloud Data when authenticated
   useEffect(() => {
@@ -192,7 +222,15 @@ export function useFirebaseSync(
       unsubTasks();
       unsubFlows();
     };
-  }, [user]);
+  }, [
+    user,
+    setLocalFinal,
+    setLocalFlows,
+    setLocalPilotFlow,
+    setLocalPilotId,
+    setLocalTasks,
+    setLocalWeekly,
+  ]);
 
   // Mutations wrappers (Cloud write-through)
   const addTask = async (task: TaskItem) => {
