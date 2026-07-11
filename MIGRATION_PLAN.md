@@ -18,7 +18,7 @@ Completado localmente sobre el commit `275316a`:
 - GitHub: rama `agent/codex-migration` publicada y PR draft [#1](https://github.com/sergiozhansen/MAPA/pull/1) abierto contra `main`; `verify`, `codeql` y CodeQL security check están en verde.
 - Staging GCP: billing quedó vinculado; APIs, Artifact Registry, WIF, cuentas de servicio y `GEMINI_API_KEY` quedaron configurados. Cloud Run `mapa-ia` está activo en `southamerica-west1` en `https://mapa-ia-dg4i5kbqta-tl.a.run.app`; landing respondió 200 y la API IA sin token respondió 401.
 - Firestore: con aprobación explícita se creó la base `(default)` tipo Firestore Native en `southamerica-west1` y se publicaron las reglas `firestore.rules` correctamente.
-- Authentication: Identity Toolkit está habilitado y el proyecto tiene dominios autorizados para localhost, Firebase Hosting y Cloud Run. El proveedor Google aún no está habilitado; debe completarse desde Firebase Console con el correo de soporte/OAuth del administrador.
+- Authentication: Identity Toolkit está habilitado, el proveedor Google aparece habilitado (`defaultSupportedIdpConfigs/google.com.enabled=true`) y el cliente OAuth responde correctamente. Los dominios autorizados incluyen localhost, Firebase Hosting y Cloud Run. Falta ejecutar un inicio de sesión interactivo con una cuenta de prueba y confirmar la creación del usuario en UAT.
 - La prueba k6 previa mantiene 20 VU, 0% errores y p95 inferior a 250 ms.
 - Prueba k6 repetida: 20 VU durante 60 s, 0% errores, p95 de 693 µs y umbrales cumplidos.
 
