@@ -19,6 +19,7 @@ Completado localmente sobre el commit `275316a`:
 - Staging GCP: billing quedó vinculado; APIs, Artifact Registry, WIF, cuentas de servicio y `GEMINI_API_KEY` quedaron configurados. Cloud Run `mapa-ia` está activo en `southamerica-west1` en `https://mapa-ia-dg4i5kbqta-tl.a.run.app`; landing respondió 200 y la API IA sin token respondió 401.
 - Firestore: con aprobación explícita se creó la base `(default)` tipo Firestore Native en `southamerica-west1` y se publicaron las reglas `firestore.rules` correctamente.
 - Authentication: Identity Toolkit está habilitado, el proveedor Google aparece habilitado (`defaultSupportedIdpConfigs/google.com.enabled=true`) y el cliente OAuth responde correctamente. Los dominios autorizados incluyen localhost, Firebase Hosting y Cloud Run. Falta ejecutar un inicio de sesión interactivo con una cuenta de prueba y confirmar la creación del usuario en UAT.
+- Corrección de UAT: el CSP de producción bloqueaba `https://apis.google.com/js/api.js` y provocaba `auth/internal-error` antes del popup. Se añadieron los orígenes mínimos de Firebase/Google al CSP, se desplegó la revisión `mapa-ia-00005-974` y el smoke test ya no muestra errores CSP ni `auth/internal-error`.
 - La prueba k6 previa mantiene 20 VU, 0% errores y p95 inferior a 250 ms.
 - Prueba k6 repetida: 20 VU durante 60 s, 0% errores, p95 de 693 µs y umbrales cumplidos.
 
