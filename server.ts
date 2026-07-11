@@ -104,7 +104,21 @@ export function createApp() {
   app.use(helmet({
     // Vite injects a development refresh preamble and websocket client.
     // Keep CSP strict for the deployed static build while allowing local HMR.
-    contentSecurityPolicy: NODE_ENV === 'production',
+    ...(NODE_ENV === 'production' ? {
+      contentSecurityPolicy: {
+        directives: {
+          // Firebase Google sign-in loads this helper before opening the OAuth popup.
+          scriptSrc: ["'self'", 'https://apis.google.com', 'https://www.gstatic.com'],
+          connectSrc: [
+            "'self'",
+            'https://*.googleapis.com',
+            'https://securetoken.googleapis.com',
+            'https://identitytoolkit.googleapis.com',
+          ],
+          frameSrc: ["'self'", 'https://*.firebaseapp.com', 'https://accounts.google.com'],
+        },
+      },
+    } : { contentSecurityPolicy: false }),
   }));
   app.use(express.json({ limit: '32kb', strict: true }));
 
