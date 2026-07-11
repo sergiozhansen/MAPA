@@ -16,7 +16,7 @@ Completado localmente sobre el commit `275316a`:
 - Firebase: se creó la Web App destino `Mapa IA Web` (`1:613244088454:web:eb82d3ae95a27984bde107`) y su configuración pública compiló correctamente el frontend contra `mapa-ia-53fff`; se habilitaron Firestore e Identity Toolkit. La base Firestore aún no se crea porque la región es una decisión irreversible pendiente.
 - Regiones Firestore disponibles fueron consultadas. Por la ubicación operativa en Chile, `southamerica-west1` es la recomendación inicial de menor latencia; debe ser aprobada antes de ejecutar `gcloud firestore databases create`.
 - GitHub: rama `agent/codex-migration` publicada y PR draft [#1](https://github.com/sergiozhansen/MAPA/pull/1) abierto contra `main`; `verify`, `codeql` y CodeQL security check están en verde.
-- Staging GCP: billing quedó vinculado; APIs, Artifact Registry, WIF, cuentas de servicio y `GEMINI_API_KEY` quedaron configurados. Cloud Run `mapa-ia` está activo en `southamerica-west1` en `https://mapa-ia-613244088454.southamerica-west1.run.app`; landing respondió 200 y la API IA sin token respondió 401.
+- Staging GCP: billing quedó vinculado; APIs, Artifact Registry, WIF, cuentas de servicio y `GEMINI_API_KEY` quedaron configurados. Cloud Run `mapa-ia` está activo en `southamerica-west1` en `https://mapa-ia-dg4i5kbqta-tl.a.run.app`; landing respondió 200 y la API IA sin token respondió 401.
 - Firestore: con aprobación explícita se creó la base `(default)` tipo Firestore Native en `southamerica-west1` y se publicaron las reglas `firestore.rules` correctamente.
 - La prueba k6 previa mantiene 20 VU, 0% errores y p95 inferior a 250 ms.
 - Prueba k6 repetida: 20 VU durante 60 s, 0% errores, p95 de 693 µs y umbrales cumplidos.
