@@ -1,6 +1,6 @@
 # Plan actualizado de migración de Mapa IA a Codex
 
-Fecha de actualización: 2026-07-10  
+Fecha de actualización: 2026-07-11  
 Alcance: migración del código del MVP creado en Google AI Studio a un flujo mantenible en Codex/GitHub, sin migración de datos.
 
 ## Ejecución registrada — 2026-07-10
@@ -12,16 +12,16 @@ Completado localmente sobre el commit `275316a`:
 - Smoke test dentro del contenedor: `/api/health` respondió `200`.
 - Smoke test de seguridad dentro del contenedor: `/api/gemini/analyze-task` sin token respondió `401`.
 - Preflight de despliegue: acepta una configuración destino sintética y rechaza el proyecto original/emulador.
-- GCP: la cuenta autenticada tiene acceso Owner al proyecto destino `mapa-ia-53fff` (MAPA IA); billing está desactivado y Google rechazó habilitar Artifact Registry, Cloud Run, Secret Manager y Cloud Build hasta asociar una cuenta de facturación.
-- Firebase: se creó la Web App destino `Mapa IA Web` (`1:613244088454:web:eb82d3ae95a27984bde107`) y su configuración pública compiló correctamente el frontend contra `mapa-ia-53fff`; se habilitaron Firestore e Identity Toolkit. La base Firestore aún no se crea porque la región es una decisión irreversible pendiente.
-- Regiones Firestore disponibles fueron consultadas. Por la ubicación operativa en Chile, `southamerica-west1` es la recomendación inicial de menor latencia; debe ser aprobada antes de ejecutar `gcloud firestore databases create`.
+- GCP: la cuenta autenticada tiene acceso al proyecto destino `mapa-ia-53fff` (MAPA IA); billing está activo y asociado al proyecto.
+- Firebase: se creó la Web App destino `Mapa IA Web` (`1:613244088454:web:eb82d3ae95a27984bde107`) y su configuración pública compila correctamente el frontend contra `mapa-ia-53fff`; Firestore e Identity Toolkit están habilitados.
+- Firestore Native `(default)` fue creado en `southamerica-west1` y las reglas `firestore.rules` fueron publicadas correctamente. La configuración de proveedores de Firebase Authentication aún requiere una acción del administrador en Firebase Console.
 - GitHub: rama `agent/codex-migration` publicada y PR draft [#1](https://github.com/sergiozhansen/MAPA/pull/1) abierto contra `main`; `verify`, `codeql` y CodeQL security check están en verde.
 - Staging GCP: billing quedó vinculado; APIs, Artifact Registry, WIF, cuentas de servicio y `GEMINI_API_KEY` quedaron configurados. Cloud Run `mapa-ia` está activo en `southamerica-west1` en `https://mapa-ia-dg4i5kbqta-tl.a.run.app`; landing respondió 200 y la API IA sin token respondió 401.
 - Firestore: con aprobación explícita se creó la base `(default)` tipo Firestore Native en `southamerica-west1` y se publicaron las reglas `firestore.rules` correctamente.
 - La prueba k6 previa mantiene 20 VU, 0% errores y p95 inferior a 250 ms.
 - Prueba k6 repetida: 20 VU durante 60 s, 0% errores, p95 de 693 µs y umbrales cumplidos.
 
-No se ejecutaron despliegues ni se accedió a datos reales. La autenticación local de `gh`, `gcloud` y Firebase continúa pendiente; por ello las etapas de provisión Google, WIF, staging y producción requieren intervención del administrador autorizado.
+No se accedió a datos reales ni se migraron datos. La provisión de staging ya fue ejecutada; la autenticación social, UAT y la promoción a producción requieren intervención y aprobación del administrador autorizado.
 
 La configuración Firebase del frontend ahora acepta variables `VITE_FIREBASE_*`; el workflow de staging exige `VITE_FIREBASE_PROJECT_ID` y compila la imagen contra el proyecto destino. El archivo de configuración del MVP se conserva sólo como fallback local. Se identificó el repositorio GitHub correcto como `sergiozhansen/MAPA`; su MVP original está bajo el subdirectorio `Mapa IA/`. El remoto local ya apunta a ese repositorio, pero no se ha hecho push porque requiere autenticación `gh` y revisión explícita de la estrategia de reemplazo de la estructura.
 
