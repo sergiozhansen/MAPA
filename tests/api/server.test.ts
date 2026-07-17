@@ -1,10 +1,16 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { createApp } from '../../server';
+import { createApp, FIREBASE_AUTH_CSP_DIRECTIVES } from '../../server';
 
 const app = createApp();
 
 describe('HTTP security boundary', () => {
+  it('keeps Firebase Google sign-in origins in the production CSP allow-list', () => {
+    expect(FIREBASE_AUTH_CSP_DIRECTIVES.scriptSrc).toContain('https://apis.google.com');
+    expect(FIREBASE_AUTH_CSP_DIRECTIVES.connectSrc).toContain('https://identitytoolkit.googleapis.com');
+    expect(FIREBASE_AUTH_CSP_DIRECTIVES.frameSrc).toContain('https://accounts.google.com');
+  });
+
   it('exposes a minimal health response', async () => {
     const response = await request(app).get('/api/health');
 

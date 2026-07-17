@@ -24,6 +24,19 @@ const NODE_ENV = process.env.NODE_ENV || 'development';
 const REQUIRE_AUTH = NODE_ENV === 'production' || process.env.REQUIRE_AUTH === 'true';
 const AI_TIMEOUT_MS = Number(process.env.AI_TIMEOUT_MS || 20_000);
 
+// Firebase Google sign-in loads these origins before opening the OAuth popup.
+// Keep the allow-list explicit so CSP changes cannot silently break authentication.
+export const FIREBASE_AUTH_CSP_DIRECTIVES = {
+  scriptSrc: ["'self'", 'https://apis.google.com', 'https://www.gstatic.com'],
+  connectSrc: [
+    "'self'",
+    'https://*.googleapis.com',
+    'https://securetoken.googleapis.com',
+    'https://identitytoolkit.googleapis.com',
+  ],
+  frameSrc: ["'self'", 'https://*.firebaseapp.com', 'https://accounts.google.com'],
+} as const;
+
 const taskInputSchema = z.object({
   task: z.object({
     name: z.string().trim().min(1).max(256),
@@ -106,17 +119,7 @@ export function createApp() {
     // Keep CSP strict for the deployed static build while allowing local HMR.
     ...(NODE_ENV === 'production' ? {
       contentSecurityPolicy: {
-        directives: {
-          // Firebase Google sign-in loads this helper before opening the OAuth popup.
-          scriptSrc: ["'self'", 'https://apis.google.com', 'https://www.gstatic.com'],
-          connectSrc: [
-            "'self'",
-            'https://*.googleapis.com',
-            'https://securetoken.googleapis.com',
-            'https://identitytoolkit.googleapis.com',
-          ],
-          frameSrc: ["'self'", 'https://*.firebaseapp.com', 'https://accounts.google.com'],
-        },
+        directives: FIREBASE_AUTH_CSP_DIRECTIVES,
       },
     } : { contentSecurityPolicy: false }),
   }));
