@@ -1,0 +1,17 @@
+node_modules/
+build/
+dist/
+coverage/
+playwright-report/
+test-results/
+.firebase/
+.promptfoo/
+.trivycache/
+.DS_Store
+*.log
+.env*
+!.env.example
+gha-creds-*.json
+firebase-debug.log
+firestore-debug.log
+ui-debug.log

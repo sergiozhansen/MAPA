@@ -32,6 +32,10 @@ service cloud.firestore {
       return resource.data;
     }
 
+    function isBoundedNumber(value, minimum, maximum) {
+      return value is number && value >= minimum && value <= maximum;
+    }
+
     // Entity validation helpers
     function isValidUser(data) {
       return data.keys().hasAll(['weeklyChecklist', 'finalChecklist'])
@@ -48,23 +52,24 @@ service cloud.firestore {
         && data.id is string && data.id.size() <= 128
         && data.name is string && data.name.size() <= 256
         && data.area is string && data.area.size() <= 128
-        && data.frequency is number
-        && data.minutesPerTime is number
+        && isBoundedNumber(data.frequency, 0, 10000)
+        && isBoundedNumber(data.minutesPerTime, 0, 1440)
         && data.responsible is string && data.responsible.size() <= 128
-        && data.pain is number
+        && isBoundedNumber(data.pain, 1, 5)
         && data.automatizable is bool
-        && data.hourlyValue is number;
+        && isBoundedNumber(data.hourlyValue, 0, 100000000)
     }
 
     function isValidFlow(data) {
       return data.keys().hasAll([
-        'area', 'entrada', 'decisiones', 'salida', 'seguimiento', 'isCompleted'
+        'area', 'entrada', 'decisiones', 'salida', 'seguimiento', 'pasosRepetitivos', 'isCompleted'
       ])
         && data.area is string && data.area.size() <= 128
         && data.entrada is string && data.entrada.size() <= 2000
         && data.decisiones is string && data.decisiones.size() <= 2000
         && data.salida is string && data.salida.size() <= 2000
         && data.seguimiento is string && data.seguimiento.size() <= 2000
+        && data.pasosRepetitivos is string && data.pasosRepetitivos.size() <= 2000
         && data.isCompleted is bool;
     }
 
@@ -91,4 +96,3 @@ service cloud.firestore {
     }
   }
 }
-

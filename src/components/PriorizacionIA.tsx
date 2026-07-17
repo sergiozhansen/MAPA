@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { TaskItem, WeeklyChecklist } from '../types';
+import { auth } from '../lib/firebase';
 import { Award, Flame, Zap, AlertTriangle, Play, HelpCircle, CheckCircle2, DollarSign, Calculator, Sparkles } from 'lucide-react';
 
 interface PriorizacionIAProps {
@@ -78,9 +79,13 @@ export default function PriorizacionIA({
     setAiResult(null);
 
     try {
+      const token = auth.currentUser ? await auth.currentUser.getIdToken() : null;
       const response = await fetch('/api/gemini/analyze-task', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({ task: selectedTask })
       });
 

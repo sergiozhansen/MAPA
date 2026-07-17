@@ -1,0 +1,18 @@
+description: Mapa IA prompt harness smoke test
+prompts:
+  - "Analiza la tarea {{task}} y devuelve una clasificación M.A.P.A. estructurada."
+providers:
+  - echo
+tests:
+  - vars:
+      task: "Responder consultas frecuentes"
+    assert:
+      - type: contains
+        value: "Responder consultas frecuentes"
+      - type: contains
+        value: "M.A.P.A."
+  - vars:
+      task: "Reunión estratégica con el directorio"
+    assert:
+      - type: contains
+        value: "Reunión estratégica con el directorio"

@@ -1,0 +1,11 @@
+title = "Mapa IA gitleaks configuration"
+
+[allowlist]
+description = "Ignore generated and third-party content"
+paths = [
+  '''(^|/)node_modules/''',
+  '''(^|/)dist/''',
+  '''(^|/)coverage/''',
+  '''(^|/)playwright-report/''',
+  '''(^|/)test-results/'''
+]
