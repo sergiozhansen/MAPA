@@ -17,7 +17,7 @@ export default function CatalogoAutomatizaciones({
   const [activeCategory, setActiveCategory] = useState<string>('Todos');
 
   // Categories for Catalog
-  const catalogCategories = ['Todos', 'Ventas', 'Administración', 'Marketing', 'Atención al Cliente', 'Operaciones'];
+  const catalogCategories = ['Todos', 'Ventas', 'Administración', 'Marketing', 'Atención al Cliente', 'Operaciones', 'Uso personal'];
   
   // Categories for Tools Directory
   const toolCategories = ['Todos', 'Automatización', 'Contenido', 'Ventas', 'Atención al cliente', 'Productividad', 'Agentes IA'];
@@ -91,7 +91,7 @@ export default function CatalogoAutomatizaciones({
               }`}
             >
               <Cpu className="w-3.5 h-3.5 shrink-0" />
-              Catálogo (Sección 5)
+              Catálogo (120)
             </button>
             <button
               onClick={() => handleSubTabSwitch('calculadora')}
@@ -250,7 +250,11 @@ export default function CatalogoAutomatizaciones({
                       </span>
                     ) : (
                       <button
-                        onClick={() => onImportItem(item)}
+                        onClick={() => {
+                          onImportItem(item);
+                          window.open(item.templateUrl, '_blank', 'noopener,noreferrer');
+                        }}
+                        aria-label={`Importar a Auditoría y abrir template: ${item.name}`}
                         className="px-3 py-1.5 bg-[#2563eb] hover:bg-[#2563eb]/90 active:translate-y-[1px] text-white rounded-none text-xs font-mono font-bold cursor-pointer transition-all flex items-center gap-1"
                       >
                         <Plus className="w-3.5 h-3.5" />

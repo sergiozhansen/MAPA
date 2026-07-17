@@ -1,6 +1,6 @@
 # Plan actualizado de migración de Mapa IA a Codex
 
-Fecha de actualización: 2026-07-11  
+Fecha de actualización: 2026-07-16  
 Alcance: migración del código del MVP creado en Google AI Studio a un flujo mantenible en Codex/GitHub, sin migración de datos.
 
 ## Ejecución registrada — 2026-07-10
@@ -21,6 +21,7 @@ Completado localmente sobre el commit `275316a`:
 - Authentication: Identity Toolkit está habilitado, el proveedor Google aparece habilitado (`defaultSupportedIdpConfigs/google.com.enabled=true`) y el cliente OAuth responde correctamente. Los dominios autorizados incluyen localhost, Firebase Hosting y Cloud Run. Falta ejecutar un inicio de sesión interactivo con una cuenta de prueba y confirmar la creación del usuario en UAT.
 - Corrección de UAT: el CSP de producción bloqueaba `https://apis.google.com/js/api.js` y provocaba `auth/internal-error` antes del popup. Se añadieron los orígenes mínimos de Firebase/Google al CSP, se desplegó la revisión `mapa-ia-00005-974` y el smoke test ya no muestra errores CSP ni `auth/internal-error`.
 - Carga staging posterior a la corrección: 20 VU durante 60 s, 45.333 solicitudes, 0% de errores y p95 de 97,61 ms en `/api/health`.
+- Catálogo previo al despliegue: se sustituyó el catálogo por los 120 casos del documento `automatizaciones_n8n_make_links_corregidos_v2.md`; cada registro conserva su `templateUrl`. El botón azul `Importar a Auditoría` importa la tarea, guarda el enlace en la auditoría y abre el template en una pestaña segura. La regresión del catálogo valida 120 IDs únicos, URLs HTTPS y la apertura del template.
 - La prueba k6 previa mantiene 20 VU, 0% errores y p95 inferior a 250 ms.
 - Prueba k6 repetida: 20 VU durante 60 s, 0% errores, p95 de 693 µs y umbrales cumplidos.
 

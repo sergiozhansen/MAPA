@@ -1,6 +1,6 @@
 export interface TaskItem {
   id: string;
-  area: 'Marketing' | 'Ventas' | 'Atención al Cliente' | 'Administración' | 'Operaciones';
+  area: 'Marketing' | 'Ventas' | 'Atención al Cliente' | 'Administración' | 'Operaciones' | 'Uso personal';
   name: string;
   frequency: number; // Veces por semana
   minutesPerTime: number; // Minutos por ejecución
@@ -8,6 +8,7 @@ export interface TaskItem {
   pain: number; // Dolor 1-5 (Nivel de molestia o fricción)
   automatizable: boolean;
   hourlyValue: number; // Valor de la hora de trabajo
+  templateUrl?: string; // Flujo validado del catálogo, si la tarea proviene de un template
   personsInvolved?: number; // Número de personas involucradas
   minutesAfterAutomation?: number; // Minutos después de automatizar (habitualmente 0)
   
@@ -138,5 +139,4 @@ export interface ClientInstance {
   createdAt: string;
   databaseSchemaId: string;       // ID de base de datos aislada generado
 }
-
 

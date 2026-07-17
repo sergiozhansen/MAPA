@@ -642,6 +642,7 @@ export default function App() {
       pain: item.difficulty === 'Baja' ? 2 : item.difficulty === 'Media' ? 3 : 5,
       automatizable: true,
       hourlyValue: 25,
+      templateUrl: item.templateUrl,
       createdAt: new Date().toISOString()
     };
 
@@ -1321,4 +1322,3 @@ export default function App() {
     </div>
   );
 }
-
